@@ -41,6 +41,10 @@ magpie plugin add github:wxl3577/magpie-quota-portal
 
 管理代理如果拦截沙箱的 `Origin: null`，插件入口的查询还需针对 `GET/OPTIONS /_magpie/plugin/<页面令牌>/_magpie/service/api/query` 增加精确例外。仅该只读 API 可返回 `Access-Control-Allow-Origin: null`，并且每次都必须携带访客 Bearer 密钥；不要允许其他管理 API 或凭 Cookie 查询。
 
+如果管理代理会清空 `Authorization`，或其 Basic Auth 与访客 Bearer 冲突，使用 `deploy/nginx-plugin-query.conf.example`：把 `PAGE_TOKEN` 替换成插件 iframe 地址中的 32 位页面标识，并 include 到同一个 server。它将这一个查询路径直接转发到独立服务，保留访客 Bearer、移除 Cookie。不要对整个插件目录取消管理鉴权。沙箱来源的防护例外也应限制到此页面标识、GET/OPTIONS 和精确的 `/api/query` 路径。
+
+页面的点击和 Enter 查询不依赖表单提交，兼容 Magpie 的 `sandbox allow-scripts` 限制。
+
 ## 升级与回滚
 
 更新本仓库后重新运行安装命令，安装器创建新的 release 并切换 `current` 链接。旧 release 保留，可以将 `current` 指回旧版本并重启 `magpie-quota-portal` 服务。反向代理 include 和 `/etc/magpie-quota-portal.env` 在 Magpie 安装目录之外。

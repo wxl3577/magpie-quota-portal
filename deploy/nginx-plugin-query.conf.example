@@ -1,0 +1,15 @@
+# Optional: only needed if the management proxy strips Authorization or
+# requires Basic Auth. Replace PAGE_TOKEN with this plugin's 32-hex page ID
+# from /api/plugin-pages or the iframe URL. Include in the server block.
+# Keep the existing management location and its authentication unchanged.
+location = /_magpie/plugin/PAGE_TOKEN/_magpie/service/api/query {
+    auth_basic off;
+    proxy_pass http://127.0.0.1:3480/api/query;
+    proxy_http_version 1.1;
+    proxy_set_header Host 127.0.0.1:3480;
+    proxy_set_header Authorization $http_authorization;
+    proxy_set_header Cookie "";
+    proxy_set_header Connection "";
+    proxy_read_timeout 45s;
+    proxy_buffering off;
+}

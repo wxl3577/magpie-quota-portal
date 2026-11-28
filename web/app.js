@@ -41,15 +41,15 @@ function render(data) {
   $("quota-notice").hidden = !data.quotaNotice; $("quota-notice").textContent = data.quotaNotice || "";
   $("budget-summary").textContent = "密钥自身预算 · " + (data.limited ? "已设置独立上限" : "未设置独立上限");
   const budget = $("budget-content");
-  if (!data.limited) budget.append(text("p", "", "这把密钥未设置单独的预算上限。供应商账号仍受各自额度限制，请以下方账号数据为准。"));
+  if (!data.limited) budget.append(text("p", "", "这把密钥未设置单独的预算上限。供应商账号仍受各自额度限制，请以账号额度数据为准。"));
   for (const limit of data.limits || []) { const row = text("div", "budget-item", ""); const per = ({ day: "每日", week: "每周", month: "每月", hours: "每 " + limit.hours + " 小时", days: "每 " + limit.days + " 天", account: "账号窗口" })[limit.period] || limit.period || "预算窗口"; row.append(text("strong", "", per)); if (limit.tokenLimit > 0) row.append(text("p", "", "Token 剩余 " + fmt(limit.tokensLeft) + " / " + fmt(limit.tokenLimit))); if (limit.costLimit > 0) row.append(text("p", "", "金额预算剩余 $" + fmt(limit.costLeft) + " / $" + fmt(limit.costLimit))); if (limit.reset && !limit.resetUnknown) row.append(text("p", "", "重置：" + date(limit.reset))); budget.append(row); }
   $("results").hidden = false; $("empty").hidden = true;
 }
 $("toggle-key").addEventListener("click", () => { const visible = $("api-key").type === "password"; $("api-key").type = visible ? "text" : "password"; $("toggle-key").textContent = visible ? "隐藏" : "显示"; $("toggle-key").setAttribute("aria-label", visible ? "隐藏密钥" : "显示密钥"); $("toggle-key").setAttribute("aria-pressed", String(visible)); });
 $("clear-button").addEventListener("click", () => { revision++; controller?.abort(); $("api-key").value = ""; $("api-key").type = "password"; $("toggle-key").textContent = "显示"; $("toggle-key").setAttribute("aria-label", "显示密钥"); $("toggle-key").setAttribute("aria-pressed", "false"); $("query-button").disabled = false; $("query-button").textContent = "查询额度"; hideResults(); status(""); $("api-key").focus(); });
 $("api-key").addEventListener("input", () => { revision++; controller?.abort(); hideResults(); status(""); $("query-button").disabled = false; $("query-button").textContent = "查询额度"; });
-$("query-form").addEventListener("submit", async event => {
-  event.preventDefault(); controller?.abort(); const current = ++revision; controller = new AbortController(); const requestController = controller;
+async function queryQuota(event) {
+  event?.preventDefault(); controller?.abort(); const current = ++revision; controller = new AbortController(); const requestController = controller;
   const key = $("api-key").value.trim().replace(/^Bearer\s+/i, ""); hideResults();
   if (!key || /\s/.test(key)) { status("请输入完整的网关密钥，密钥中不能含空格或换行。", true); return; }
   $("query-button").disabled = true; $("query-button").textContent = "正在查询…"; status("正在验证密钥并读取额度，通常需要几秒钟。密钥不会被保存。");
@@ -62,4 +62,8 @@ $("query-form").addEventListener("submit", async event => {
     render(data); status("");
   } catch (error) { if (current === revision) status(error.name === "AbortError" ? "查询超时，请稍后重试。" : error.message, true); }
   finally { clearTimeout(timeout); if (current === revision) { $("query-button").disabled = false; $("query-button").textContent = "查询额度"; } }
-});
+}
+// Magpie sandboxes disallow form submission, including the submit event.
+$("query-button").addEventListener("click", queryQuota);
+$("query-form").addEventListener("submit", queryQuota);
+$("api-key").addEventListener("keydown", event => { if (event.key === "Enter") queryQuota(event); });

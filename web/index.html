@@ -7,7 +7,7 @@
   <main>
     <section class="intro"><p class="eyebrow">QUOTA PORTAL</p><h1>你的可用额度，一目了然。</h1><p class="lead">输入网关密钥，查看可访问账号的剩余额度与重置时间。</p></section>
     <section class="query-panel" aria-label="查询密钥">
-      <form id="query-form"><label for="api-key">网关 API 密钥</label><div class="input-row"><div class="input-wrap"><span class="key-icon" aria-hidden="true">⌘</span><input id="api-key" name="api-key" type="password" placeholder="粘贴你的 API 密钥" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="toggle-key" class="reveal" type="button" aria-label="显示密钥" aria-pressed="false">显示</button></div><button class="primary" id="query-button" type="submit">查询额度</button></div></form>
+      <form id="query-form"><label for="api-key">网关 API 密钥</label><div class="input-row"><div class="input-wrap"><span class="key-icon" aria-hidden="true">⌘</span><input id="api-key" name="api-key" type="password" placeholder="粘贴你的 API 密钥" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="toggle-key" class="reveal" type="button" aria-label="显示密钥" aria-pressed="false">显示</button></div><button class="primary" id="query-button" type="button">查询额度</button></div></form>
       <div class="form-foot"><span>密钥仅用于本次验证，不保存到服务器或浏览器本地。</span><button class="text-button" id="clear-button" type="button">清除密钥与结果</button></div>
       <p id="status" role="status" aria-live="polite" hidden></p>
     </section>
