@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!deploy/example.env
+node_modules/
+outputs/
+*.log

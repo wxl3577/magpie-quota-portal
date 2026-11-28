@@ -1,0 +1,15 @@
+{
+  "name": "magpie-quota-portal",
+  "version": "0.1.0",
+  "description": "A public, key-authenticated quota portal and optional Magpie page plugin. Independent of management login and plugin-host restarts.",
+  "type": "module",
+  "main": "index.mjs",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/wxl3577/magpie-quota-portal.git" },
+  "files": ["index.mjs", "page/", "server.py", "web/", "deploy/", "README.md", "LICENSE"],
+  "magpie": {
+    "name": "密钥额度查询",
+    "page": { "title": "Quota portal", "titles": { "zh": "密钥额度查询" }, "file": "page/launch.html", "service": { "port": 3480 } },
+    "permissions": []
+  }
+}
